@@ -7,28 +7,41 @@ Draft for correction, 26 December 2026. Items marked **Stated** come from Stefan
 Circuit Prototyper I is a connection hub for developing and learning electronics. It powers a circuit, measures it, and shows its analog and digital signals in one place.
 
 - **Stated:** an external power supply plugs into the hub, and the hub offers a variety of connections to the circuit.
-- **Stated:** multimeter and bench power supply functions are part of the product, with up to 36 V and 5 A for the circuit.
+- **Stated:** multimeter and bench power supply functions are part of the product, with up to 35 V and about 3 A in the first version. 36 V and 5 A is a later goal.
 - **Assumed:** Stefan is the first user, and learners with little experience come next.
 
 ## Open decisions
 
-The first decision changes the design most, because it sets how much power electronics the hub contains.
+Power is decided: the hub makes its own voltages, with converters on its own circuit board. These points are still open.
 
-1. **Does the hub regulate the power itself?** Assumed yes: a fixed DC supply plugs in, and the hub sets voltage and current limit. The simpler alternative is to plug in an adjustable bench supply and have the hub only switch, protect and measure it.
-2. **How fast are the signals to view?** Assumed up to 1 MHz analog, which covers audio, sensors and most motor control. Faster signals raise cost and difficulty.
-3. **Where do results appear?** Assumed a small built-in screen for readings, and a computer over USB for waveforms.
-4. **What is the budget, and which parts and tools are already available?** Not stated yet.
+1. **How fast are the signals to view?** Assumed up to 1 MHz analog, which covers audio, sensors and most motor control. Faster signals raise cost and difficulty.
+2. **Where do results appear?** Assumed a small built-in screen for readings, and a computer over USB for waveforms.
+3. **What is the budget, and which parts and tools are already available?** The power parts are listed below. Budget, tools and other parts are not stated yet.
+
+## Available power parts
+
+These parts reach about 35 V at 3 A, not 36 V at 5 A. Stefan lowered the first version to match them.
+
+| Part | Limits |
+| --- | --- |
+| Mean Well mains supply | 24 V DC, 5 A (120 W) |
+| [TinyTronics step-up converter](<https://www.tinytronics.nl/en/power/voltage-converters/boost-(step-up)-converters/dc-dc-adjustable-step-up-boost-converter-150w-with-current-limiter>) | 10–32 V in, 12–35 V out. 100 W without a fan, 150 W with one. No short-circuit protection |
+
+- **Current at 35 V:** about 2.9 A without a fan. With a fan, at most 3.3 A, because the supply gives 120 W and the converter is at best 96% efficient.
+- **Low voltages:** a step-up converter cannot go below its input, so from 24 V it gives roughly 24–35 V. Separate converters on the hub's circuit board will make lower voltages such as 5 V and 12 V.
+- **Protection:** the hub needs its own fuse and fast output cut-off, because the converter has no short-circuit protection.
 
 ## Target numbers
 
-Only the 36 V and 5 A maximum is stated. Every other number is an assumption to correct.
+The power input and the maximum output follow from Stefan's parts. Every other number is an assumption to correct.
 
 | Function | First version target | Basis |
 | --- | --- | --- |
-| Main output, maximum | 36 V, 5 A (180 W) | Stated |
-| Main output, adjustment | From about 1 V, with adjustable current limit | Assumed |
+| Main output, maximum | 35 V, about 3 A with a fan | Stated |
+| Main output, adjustment | 24–35 V, with adjustable current limit | Assumed |
+| Low-voltage output | Adjustable from about 1 V to 20 V, up to 5 A, with adjustable current limit | Assumed |
 | Fixed outputs | 3.3 V and 5 V, 1 A each | Assumed |
-| Power input | External certified 48 V DC supply, 240 W | Assumed |
+| Power input | External Mean Well supply, 24 V DC, 5 A (120 W) | Stated |
 | DC voltage measurement | Up to ±50 V, within 0.5% | Assumed |
 | DC current measurement | 1 mA to 5 A, within 1% | Assumed |
 | Resistance | 1 Ω to 1 MΩ, plus continuity and diode test | Assumed |
@@ -37,7 +50,7 @@ Only the 36 V and 5 A maximum is stated. Every other number is an assumption to 
 | Digital decoding | UART, I²C and SPI | Assumed |
 | Circuit connections | Breadboard, jumper headers, screw terminals, banana sockets | Assumed |
 
-The input is rated above 180 W because the hub loses some power as heat and also has to run itself.
+All outputs share the 120 W input, minus heat loss and what the hub itself uses. They cannot all run at full load together.
 
 ## Example circuits it must support
 
@@ -69,3 +82,4 @@ These are left out to keep the first build achievable, and can be added later.
 - AC voltage and current measurement
 - Battery operation
 - Wireless connection
+- 36 V at 5 A, which needs a supply of more than 200 W and a heavier converter
