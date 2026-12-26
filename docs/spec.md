@@ -14,11 +14,11 @@ Circuit Prototyper I is a connection hub for developing and learning electronics
 
 ## Open decisions
 
-The first decision changes the design most, because it decides whether the hub needs a controller and software at all.
+Routing is decided: each instrument gets its own fixed port, and cables are moved by hand in the first version. These points are still open.
 
-1. **Is the routing switched by hand or by a controller?** Proposed for the first version: by hand, with switches and jumpers. A controller could be added later for automatic switching.
-2. **Which oscilloscope, digital analyzer and signal generator?** The models set the input limits and the signal speed the hub must pass. Assumed at least 1 MHz through switched paths, with a direct path for faster signals.
-3. **Should the hub show its own output voltage and current?** Assumed yes, on a small panel meter, so the Fluke 45 stays free for the circuit.
+1. **Which oscilloscope, digital analyzer and signal generator?** The models set the connectors, the input limits and the signal speed the hub must pass. Assumed at least 1 MHz.
+2. **What should the ESP32 do?** Stefan will probably add functions around an ESP32, such as measuring the voltage on active ports. Assumed to sit on the hub's own circuit board and to be optional in the first version.
+3. **Should the hub show its own output voltage and current?** Assumed yes, on a small panel meter or through the ESP32, so the Fluke 45 stays free for the circuit.
 4. **What is the budget, and which other parts and tools are available?** Not stated yet.
 
 ## Available power parts
@@ -59,7 +59,7 @@ The power input and the maximum output follow from Stefan's parts. Every other n
 | Fixed outputs | 3.3 V and 5 V, 1 A each | Assumed |
 | Power input | External Mean Well supply, 24 V DC, 5 A (120 W) | Stated |
 | Panel meter | Output voltage and current, within 1% | Assumed |
-| Oscilloscope paths | 2, at least 1 MHz when switched | Assumed |
+| Oscilloscope paths | 2, at least 1 MHz | Assumed |
 | Digital paths | 8, for 3.3 V and 5 V logic | Assumed |
 | Generator path | 1, at least 1 MHz | Assumed |
 | Prototype ports | Pin headers for signals, screw terminals for power, each with ground | Assumed |
