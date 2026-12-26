@@ -8,7 +8,7 @@ Circuit Prototyper I is a connection hub for developing and learning electronics
 
 - **Stated:** an external power supply plugs into the hub, and the hub offers a variety of connections to the circuit.
 - **Stated:** the instruments are a Fluke 45 multimeter, an oscilloscope for signals, a USB digital analyzer for logging and analysis, and a signal generator for PWM and other signals.
-- **Stated:** in some cases the hub probably only passes a connection through.
+- **Stated:** instruments plug into the hub's circuit board, and cables run from its input and output ports to a prototype board or product. In some cases the hub probably only passes a connection through.
 - **Stated:** the first version supplies up to 35 V and about 3 A. 36 V and 5 A is a later goal.
 - **Assumed:** Stefan is the first user, and learners with little experience come next.
 
@@ -62,7 +62,7 @@ The power input and the maximum output follow from Stefan's parts. Every other n
 | Oscilloscope paths | 2, at least 1 MHz when switched | Assumed |
 | Digital paths | 8, for 3.3 V and 5 V logic | Assumed |
 | Generator path | 1, at least 1 MHz | Assumed |
-| Circuit connections | Breadboard, jumper headers, screw terminals, banana sockets | Assumed |
+| Prototype ports | Pin headers for signals, screw terminals for power, each with ground | Assumed |
 
 All outputs share the 120 W input, minus heat loss and what the hub itself uses. They cannot all run at full load together.
 
