@@ -45,7 +45,7 @@ A type K thermocouple connects to a MAX6675 module, which an ESP32-S3 N16R8 read
 
 ## Peltier control
 
-The ESP32-S3 compares the hot side's temperature with a target and sets the Peltier's power with PWM. The Peltier is a TEC1-12710 (12 V, 10 A). The parts and values here are proposals.
+The ESP32-S3 compares the hot side's temperature with a target and sets the Peltier's power with PWM. The Peltier is a TEC1-12710 (12 V, 10 A). The parts and values here are proposals. The code is in [peltier_regeling](../firmware/peltier_regeling/peltier_regeling.ino), and [peltier_max6675](../firmware/peltier_max6675/peltier_max6675.ino) only measures, for a first test.
 
 | Part | Choice |
 | --- | --- |
