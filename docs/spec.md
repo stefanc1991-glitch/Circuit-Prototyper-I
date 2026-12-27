@@ -4,11 +4,14 @@ Draft for correction, 27 December 2026. Items marked **Stated** come from Stefan
 
 ## Purpose
 
-Circuit Prototyper I is a connection hub for developing and learning electronics. It powers a circuit safely and connects it to separate bench instruments from one place.
+Circuit Prototyper I is a connection hub for developing and learning electronics. It supplies, measures, analyzes and tests a circuit board, device or prototype, with built-in functions and with external devices.
 
-- **Stated:** an external power supply plugs into the hub, and the hub offers a variety of connections to the circuit.
-- **Stated:** the instruments are a Fluke 45 multimeter, an oscilloscope for signals, a USB digital analyzer for logging and analysis, and a signal generator for PWM and other signals.
-- **Stated:** instruments plug into the hub's circuit board, and cables run from its input and output ports to a prototype board or product. In some cases the hub probably only passes a connection through.
+- **Stated:** the functions fall into four groups: built-in, external by cable, the development PC, and attachable devices.
+- **Stated:** built in are a function generator (square wave and PWM), a digital signal analyzer, a load simulation, a DC-DC power output and an ESP32 for internal use.
+- **Stated:** external devices are a digital signal analyzer, a function generator, an oscilloscope, a Fluke 45 multimeter, a 24 V, 5 A power supply and a load simulation of at most 2 A.
+- **Stated:** the development PC is used for project management, data logging, digital analysis and control of inputs and outputs.
+- **Stated:** devices such as displays, sensors, button and LED panels and an ESP32 for tests can be attached to the hub. Maybe also motors with low current, up to 24 V and 4 A.
+- **Stated:** cables run from the hub's input and output ports to a prototype board or product. In some cases the hub probably only passes a connection through.
 - **Stated:** the hub measures temperature with a type K thermocouple, a MAX6675 module and an ESP32-S3 N16R8. The first use is the hot side of a Peltier module.
 - **Stated:** the ESP32-S3 controls the power of a TEC1-12710 Peltier module (12 V, 10 A) with PWM, using the thermocouple as feedback.
 - **Stated:** the first version supplies up to 35 V and about 3 A. 36 V and 5 A is a later goal.
@@ -18,11 +21,14 @@ Circuit Prototyper I is a connection hub for developing and learning electronics
 
 Routing is decided: each instrument gets its own fixed port, and cables are moved by hand in the first version. These points are still open.
 
-1. **Which oscilloscope, digital analyzer and signal generator?** The models set the connectors, the input limits and the signal speed the hub must pass. Assumed at least 1 MHz.
-2. **What else should the ESP32-S3 do?** It reads the temperature. Stefan will probably add more functions, such as measuring the voltage on active ports. Assumed to sit on the hub's own circuit board.
-3. **Should the hub show its own output voltage and current?** Assumed yes, on a small panel meter or through the ESP32, so the Fluke 45 stays free for the circuit.
-4. **What is the budget, and which other parts and tools are available?** Not stated yet.
-5. **Which dedicated supply will power the Peltier later?** For testing, Stefan uses a separate supply. Assumed for later: 12 V and at least 12 A, because 12 V at 10 A already takes all 120 W of the Mean Well supply.
+1. **Are the analyzer, function generator and load simulation really meant to exist both built in and external?** The overview lists them in both groups. Assumed yes.
+2. **Which ESP32 is used inside the hub?** The overview says "ESP32C", which can mean a chip from the C series. Earlier choices name the ESP32-S3 N16R8, and the Peltier code is written for it. Assumed the ESP32-S3.
+3. **Does the Peltier with thermocouple stay in the hub?** It is not in the overview. It stays in this spec until Stefan decides.
+4. **How far should the built-in functions go?** Open are the highest frequency of the generator, the speed of the analyzer and the current of the built-in load simulation.
+5. **Which oscilloscope, digital analyzer, function generator and load simulation?** The external models set the connectors, the input limits and the signal speed the hub must pass. Assumed at least 1 MHz.
+6. **Should the hub show its own output voltage and current?** Assumed yes, on a small panel meter or through the ESP32, so the Fluke 45 stays free for the circuit.
+7. **What is the budget, and which other parts and tools are available?** Not stated yet.
+8. **Which dedicated supply will power the Peltier later?** For testing, Stefan uses a separate supply. Assumed for later: 12 V and at least 12 A, because 12 V at 10 A already takes all 120 W of the Mean Well supply.
 
 ## Available power parts
 
@@ -37,16 +43,31 @@ These parts reach about 35 V at 3 A, not 36 V at 5 A. Stefan lowered the first v
 - **Low voltages:** a step-up converter cannot go below its input, so from 24 V it gives roughly 24–35 V. Separate converters on the hub's circuit board will make lower voltages such as 5 V and 12 V.
 - **Protection:** the hub needs its own fuse and fast output cut-off, because the converter has no short-circuit protection.
 
-## Instruments the hub connects
+## Device groups
 
-The hub adds safe, labelled connections. The instruments do the measuring, except for temperature, which the hub reads itself. The connection types and protection are proposed.
+This grouping comes from Stefan's overview of 27 December 2026.
 
-| Instrument | Connection on the hub | What the hub adds |
+| Group | Devices |
+| --- | --- |
+| Built-in functions | Function generator (square wave and PWM), digital signal analyzer, load simulation, DC-DC power output, ESP32 for internal use |
+| External, by cable | Digital signal analyzer, function generator, oscilloscope, Fluke 45 multimeter, 24 V 5 A power supply, load simulation of at most 2 A |
+| Development PC | Project management, data logging, digital analysis, control of inputs and outputs |
+| Attachable devices | ESP32 for tests, ZJY 1.54" IPS display, HW-373 V1.2.1, button panel, LED test panel, and for example a 128 × 64 OLED, sensors or small motors |
+
+The [HW-373 V1.2.1](https://botland.store/chargers/16979-li-ion-charger-hw-373-v121-tp4056-1s-37v-usb-type-c-with-protection-5904422326708.html) is a charger for one lithium-ion cell. It needs 5 V and charges to 4.2 V with at most 1 A.
+
+## Ports for external devices
+
+The hub adds safe, labelled connections for the external devices. The connection types and protection are proposed.
+
+| Device | Connection on the hub | What the hub adds |
 | --- | --- | --- |
-| Fluke 45 multimeter | Banana sockets | Selects a voltage point, or places the meter in the supply line to measure current |
-| Oscilloscope | 2 BNC sockets | Direct path to a chosen test point |
-| USB digital analyzer | 8-channel pin header | Keeps higher voltages away from its logic inputs |
-| Signal generator | BNC socket | Switch to disconnect it, and protection against voltage coming back |
+| Fluke 45 multimeter | Banana sockets | A fixed voltage point, or a place in the supply line to measure current |
+| Oscilloscope | 2 BNC sockets | Direct path to a test point |
+| Digital signal analyzer | 8-channel pin header | Keeps higher voltages away from its logic inputs |
+| Function generator | BNC socket | Switch to disconnect it, and protection against voltage coming back |
+| Load simulation | Banana sockets | Fuse for its 2 A limit |
+| Power supply | Power input | Fuse and protection against a reversed connection |
 
 Use the Fluke 45's 10 A input for current in the supply line. Its 100 mA input takes at most 300 mA and has a 500 mA fuse, according to the [Fluke 45 manual](https://gab.wallawalla.edu/~larry.aamodt/engr325/fluke45.pdf).
 
@@ -86,7 +107,7 @@ The ESP32-S3 lowers the Peltier's power as its hot side gets warmer, and switche
 
 ## Target numbers
 
-The power input, the maximum output and the temperature range follow from Stefan's parts. Every other number is an assumption to correct.
+The last column shows which numbers Stefan stated. Every assumed number can still be corrected.
 
 | Function | First version target | Basis |
 | --- | --- | --- |
@@ -101,8 +122,13 @@ The power input, the maximum output and the temperature range follow from Stefan
 | Generator path | 1, at least 1 MHz | Assumed |
 | Temperature input | 1 type K thermocouple, 0–600 °C | Stated |
 | Prototype ports | Pin headers for signals, screw terminals for power, each with ground | Assumed |
+| Built-in function generator | Square wave and PWM, highest frequency still open | Stated |
+| External load simulation | At most 2 A | Stated |
+| Attachable devices | Up to 24 V and 4 A | Stated |
 
 All outputs share the 120 W input, minus heat loss and what the hub itself uses. They cannot all run at full load together.
+
+An attached motor at 24 V and 4 A takes 96 W, which leaves at most 24 W for everything else.
 
 ## Example circuits it must support
 
@@ -127,12 +153,14 @@ The hub never connects to mains, and must never be used to pass mains to an inst
 - Signal paths survive reversed connections and any voltage the hub itself can supply.
 - All instruments share one ground point, the negative side of the supply. An oscilloscope's ground clip is usually connected to mains earth, and a USB analyzer usually shares the computer's ground. A ground clip on any other point can short the circuit.
 - The thermocouple's negative wire is connected to ground, so its metal tip may only touch insulated surfaces, such as the ceramic side of a Peltier module.
+- A load simulation turns power into heat: 2 A at 35 V is 70 W. The built-in one needs its own limit, a heatsink and a temperature switch-off.
+- Outputs for motors are protected against the voltage a motor sends back when it stops.
 
 ## Not in the first version
 
 These are left out to keep the first build achievable, and can be added later.
 
-- Built-in multimeter, oscilloscope, digital analyzer or signal generator
-- Software that reads the instruments together
+- Built-in multimeter or oscilloscope
+- One PC program that controls all external devices together
 - Battery operation
 - 36 V at 5 A, which needs a supply of more than 200 W and a heavier converter
