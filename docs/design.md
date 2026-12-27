@@ -49,12 +49,14 @@ The ESP32-S3 compares the hot side's temperature with a target and sets the Pelt
 
 | Part | Choice |
 | --- | --- |
-| Supply | Separate 12 V supply, at least 12 A, with a fuse |
+| Supply | Separate 12 V supply with a fuse for testing. A dedicated one of at least 12 A comes later |
 | Switch | N-channel MOSFET between the Peltier's negative wire and ground, with a heatsink if needed |
 | Gate | Gate driver fed from 12 V, controlled by GPIO4. A 10 kΩ resistor from gate to source keeps it off during start-up |
-| Hot side | Heatsink with fan, and a normally closed thermal switch in series with the Peltier's supply |
+| Cooling | Stefan's heatsink on the hot side, and 2 fans of 12 V, 120 mA for the warm and the cold air |
+| Thermal switch | Normally closed, on the heatsink, in series with the Peltier only |
 
 - **Peak current:** PWM lowers the average power, but each pulse still draws up to 10 A. The supply, fuse, wires and MOSFET must handle that. This is why the hub's assumed 5 A low-voltage output cannot power it.
+- **Fans:** together they draw 0.24 A. They connect straight to the 12 V supply, not to the PWM output or behind the thermal switch, so they keep running when the Peltier is off.
 - **Control loop:** a PI controller, a common loop that corrects for the present and the accumulated error, runs every 0.5 s. Its starting values need tuning on the real heatsink.
 - **Efficiency:** plain PWM cools less efficiently than a smooth current. [Guidance for Peltier modules](https://forum.digikey.com/t/tem-application-considerations/13256) suggests at most 10% ripple, so a filter is a possible later improvement.
 - **Ground:** the Peltier's current returns straight to its own supply. One connection joins that supply's ground to the hub's ground, so the 10 A does not disturb the temperature reading.
@@ -79,8 +81,7 @@ Decided: each instrument gets its own fixed port, and cables are moved by hand i
 | Signal paths | Fastest signal the board must pass | At least 1 MHz |
 | ESP32-S3 | On the hub's board or outside it | On the board |
 | ESP32-S3 | What it does besides temperature, Peltier control and port voltages | Show output voltage and current |
-| Peltier control | Hot side's switch-off temperature | 80 °C, well below the 138 °C at which the module's solder melts |
-| Peltier control | Supply | Separate 12 V supply, at least 12 A |
+| Peltier control | Dedicated supply, after testing | 12 V, at least 12 A |
 | Voltage converters | Step-up as a bought module or designed onto the board | Bought module for the prototype, own design later |
 | Prototype ports | Which connectors come first | Pin headers for signals and screw terminals for power |
 | All | Budget | Not stated yet |
