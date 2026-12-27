@@ -1,28 +1,61 @@
 # Circuit Prototyper I: system design
 
-Draft, 27 December 2026. The hub powers the circuit and connects it to separate bench instruments, which do the measuring. The hub itself measures only temperature, with an ESP32-S3 that also controls a Peltier module. This draft is based on the [first version spec](spec.md).
+Draft, 27 December 2026. The hub supplies, measures, analyzes and tests a prototype, with built-in functions and with external devices connected by cable. This draft is based on the [first version spec](spec.md).
 
 ## Block diagram
 
-![Block diagram: power and instruments run through the hub to the prototype, and an ESP32-S3 controls a Peltier module](block-diagram.png)
+![Block diagram: external devices and the development PC connect to the hub, whose built-in functions and connection hub serve the prototype and attachable devices](block-diagram.png)
 
-The supply, the converters, the four instruments, the temperature measurement, the Peltier control, the pass-through connections and the ports for cables to the prototype come from Stefan. The signal guards, panel meter and all other numbers are proposals. The Mean Well supply stays outside the hub, so no mains voltage enters it.
+The device groups come from Stefan's overview of 27 December 2026. How the blocks connect, the guards and the ESP32's role as link to the PC are proposals. The line on the left shows a signal that the hub only passes through. The 24 V supply stays outside the hub, so no mains voltage enters it.
 
 ## Ports
 
-Instruments stay plugged in on one side of the circuit board. Cables on the other side run to the prototype board or product.
+External devices stay plugged in on one side of the circuit board. Cables on the other side run to the prototype or to attachable devices.
 
-| Path | Instrument side | Prototype side |
+| Path | Device side | Connection hub side |
 | --- | --- | --- |
-| PC, then USB digital analyzer | 8-channel pin header | Digital port: 8 channels and ground |
+| Digital signal analyzer, connected to the PC over USB | 8-channel pin header | Digital port: 8 channels and ground |
 | Oscilloscope | 2 BNC sockets | 2 measuring points, each with ground |
 | Fluke 45 | Banana sockets | Voltage measuring point, or in line with the power output |
-| Signal generator | BNC socket | Signal port with ground |
+| Function generator | BNC socket | Signal port with ground |
+| Load simulation, at most 2 A | Banana sockets | Load port with ground |
+| 24 V, 5 A power supply | Power input | Power output: 24–35 V, 1–20 V, 3.3 V and 5 V |
+| Development PC | USB to the internal ESP32 | None, the PC controls and logs through the ESP32 |
 | Type K thermocouple | None, the ESP32-S3 reads it | Screw terminals of the MAX6675 module |
 | Peltier module | None, the ESP32-S3 controls it | Screw terminals for the 12 V supply and the module |
-| Mean Well supply | Power input | Power output: 24–35 V, 1–20 V, 3.3 V and 5 V |
 
 The connector types and channel counts are proposals.
+
+## Built-in functions
+
+Stefan named the functions. How to build them is a proposal.
+
+| Function | Proposal for the first version |
+| --- | --- |
+| Function generator | Square wave and PWM from the internal ESP32, through a protected 3.3 V or 5 V output |
+| Digital signal analyzer | The internal ESP32 records slow digital signals. The external analyzer handles fast ones |
+| Load simulation | An adjustable current through a MOSFET on a heatsink, with its own current and temperature limit |
+| DC-DC power output | The converters for 24–35 V, 1–20 V, 3.3 V and 5 V, with fast short-circuit protection |
+| Internal ESP32 | Links the PC to the hub, and controls the other functions |
+
+Built-in and external versions share the same ports on the connection hub. A switch per port must make sure that two generators never drive one port at the same time.
+
+## Attachable devices
+
+The connection hub needs a few standard ports, so these devices can be swapped easily. The port types are proposals.
+
+| Port | Devices | Supply |
+| --- | --- | --- |
+| SPI | ZJY 1.54" IPS display | 3.3 V, to be checked per module |
+| I²C | 128 × 64 OLED and sensors, if they use I²C | 3.3 V |
+| Digital | Button panel and LED test panel | 3.3 V |
+| 5 V power | HW-373 charger for one lithium-ion cell | 5 V, 1 A |
+| Motor | Small motors | Up to 24 V and 4 A |
+| Board | ESP32 for tests | USB or 5 V |
+
+The ESP32 for tests runs the code you are trying out. The internal ESP32 stays separate, so a mistake in test code cannot disturb the hub.
+
+The development PC shares its ground with the hub over USB. An isolated USB link is a possible later improvement.
 
 ## Temperature measurement
 
@@ -62,9 +95,9 @@ The ESP32-S3 compares the hot side's temperature with a target and sets the Pelt
 - **Ground:** the Peltier's current returns straight to its own supply. One connection joins that supply's ground to the hub's ground, so the 10 A does not disturb the temperature reading.
 - **Hung software:** a watchdog restarts the ESP32-S3, and the Peltier then stays off.
 
-## Other ESP32-S3 functions
+## Internal ESP32
 
-Stefan will probably add more functions, such as measuring the voltage on active ports. This draft assumes the ESP32-S3 sits on the hub's own circuit board.
+The internal ESP32 sits on the hub's own circuit board. This draft assumes the ESP32-S3 N16R8, because the Peltier code is written for it. Stefan's overview says "ESP32C", so the type is still open. It will probably also measure the voltage on active ports.
 
 - An ESP32-S3 works at 3.3 V, so each measured port needs a voltage divider and protection before its signal reaches the ESP32-S3.
 - It could also take over the panel meter's job of showing output voltage and current.
@@ -73,17 +106,20 @@ Stefan will probably add more functions, such as measuring the voltage on active
 
 ## Choices still open
 
-Decided: each instrument gets its own fixed port, and cables are moved by hand in the first version. The instrument models matter most now, because they set the connectors and voltage limits.
+Decided: each external device gets its own fixed port, and cables are moved by hand in the first version. The first three choices below matter most now, because they decide what goes on the circuit board.
 
 | Block | Choice | Proposal |
 | --- | --- | --- |
-| Instrument ports and signal guards | Oscilloscope, analyzer and generator models | Not stated yet |
+| Built-in functions | Analyzer, function generator and load simulation both built in and external | Both, with simple built-in versions |
+| Internal ESP32 | ESP32-S3 or a C-series chip | ESP32-S3 N16R8 |
+| Peltier control | Part of the hub or separate | Keep it until Stefan decides |
+| Built-in functions | Highest frequency, analyzer speed and load current | Not stated yet |
+| Ports and signal guards | Models of the external devices | Not stated yet |
 | Signal paths | Fastest signal the board must pass | At least 1 MHz |
-| ESP32-S3 | On the hub's board or outside it | On the board |
-| ESP32-S3 | What it does besides temperature, Peltier control and port voltages | Show output voltage and current |
+| Internal ESP32 | Show output voltage and current | Yes, instead of a separate panel meter |
 | Peltier control | Dedicated supply, after testing | 12 V, at least 12 A |
 | Voltage converters | Step-up as a bought module or designed onto the board | Bought module for the prototype, own design later |
-| Prototype ports | Which connectors come first | Pin headers for signals and screw terminals for power |
+| Connection hub | Which connectors come first | Pin headers for signals and screw terminals for power |
 | All | Budget | Not stated yet |
 
 The hub joins all instrument grounds at the negative side of the supply. An oscilloscope's ground clip on any other point can short the circuit, because it is usually connected to mains earth.
