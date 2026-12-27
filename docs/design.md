@@ -45,7 +45,7 @@ A type K thermocouple connects to a MAX6675 module, which an ESP32-S3 N16R8 read
 
 ## Peltier control
 
-The ESP32-S3 compares the hot side's temperature with a target and sets the Peltier's power with PWM. The Peltier is stated as 12 V, 10 A. The parts and values here are proposals.
+The ESP32-S3 compares the hot side's temperature with a target and sets the Peltier's power with PWM. The Peltier is a TEC1-12710 (12 V, 10 A). The parts and values here are proposals.
 
 | Part | Choice |
 | --- | --- |
@@ -79,7 +79,7 @@ Decided: each instrument gets its own fixed port, and cables are moved by hand i
 | Signal paths | Fastest signal the board must pass | At least 1 MHz |
 | ESP32-S3 | On the hub's board or outside it | On the board |
 | ESP32-S3 | What it does besides temperature, Peltier control and port voltages | Show output voltage and current |
-| Peltier control | Type number of the module, and so its highest safe temperature | Switch off at 80 °C until the type is known |
+| Peltier control | Hot side's switch-off temperature | 80 °C, well below the 138 °C at which the module's solder melts |
 | Peltier control | Supply | Separate 12 V supply, at least 12 A |
 | Voltage converters | Step-up as a bought module or designed onto the board | Bought module for the prototype, own design later |
 | Prototype ports | Which connectors come first | Pin headers for signals and screw terminals for power |

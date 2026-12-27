@@ -10,7 +10,7 @@ Circuit Prototyper I is a connection hub for developing and learning electronics
 - **Stated:** the instruments are a Fluke 45 multimeter, an oscilloscope for signals, a USB digital analyzer for logging and analysis, and a signal generator for PWM and other signals.
 - **Stated:** instruments plug into the hub's circuit board, and cables run from its input and output ports to a prototype board or product. In some cases the hub probably only passes a connection through.
 - **Stated:** the hub measures temperature with a type K thermocouple, a MAX6675 module and an ESP32-S3 N16R8. The first use is the hot side of a Peltier module.
-- **Stated:** the ESP32-S3 controls the power of a 12 V, 10 A Peltier module with PWM, using the thermocouple as feedback.
+- **Stated:** the ESP32-S3 controls the power of a TEC1-12710 Peltier module (12 V, 10 A) with PWM, using the thermocouple as feedback.
 - **Stated:** the first version supplies up to 35 V and about 3 A. 36 V and 5 A is a later goal.
 - **Assumed:** Stefan is the first user, and learners with little experience come next.
 
@@ -22,8 +22,7 @@ Routing is decided: each instrument gets its own fixed port, and cables are move
 2. **What else should the ESP32-S3 do?** It reads the temperature. Stefan will probably add more functions, such as measuring the voltage on active ports. Assumed to sit on the hub's own circuit board.
 3. **Should the hub show its own output voltage and current?** Assumed yes, on a small panel meter or through the ESP32, so the Fluke 45 stays free for the circuit.
 4. **What is the budget, and which other parts and tools are available?** Not stated yet.
-5. **What is the type number of the Peltier module?** Stefan states 12 V, 10 A and a maximum hot side of 200 °C. That maximum is not confirmed for this module. In a common 12 V, 10 A type, the TEC1-12710, the solder melts at 138 °C according to its [datasheet](<https://www.tinytronics.nl/product_files/006515_Data_sheet_of_TEC1-12710(40X40)_peltier_element.pdf>).
-6. **What powers the Peltier?** Assumed a separate 12 V supply of at least 12 A, because 12 V at 10 A takes all 120 W of the Mean Well supply.
+5. **What powers the Peltier?** Assumed a separate 12 V supply of at least 12 A, because 12 V at 10 A takes all 120 W of the Mean Well supply.
 
 ## Available power parts
 
@@ -68,16 +67,17 @@ The ESP32-S3 reads one type K thermocouple through a MAX6675 module. Stefan has 
 
 ## Peltier control
 
-The ESP32-S3 lowers the Peltier's power as its hot side gets warmer, and switches it off when it gets too hot. All values except the module's 12 V and 10 A are assumed.
+The ESP32-S3 lowers the Peltier's power as its hot side gets warmer, and switches it off when it gets too hot. The module is stated, the other values are assumed.
 
 | Property | First version target |
 | --- | --- |
-| Peltier module | 12 V, 10 A (120 W) |
+| Peltier module | TEC1-12710, 12 V, 10 A (120 W) |
 | Control | PWM at 1 kHz, adjusted every 0.5 s |
 | Target temperature, hot side | 50 °C, adjustable |
-| Switch-off temperature, hot side | 80 °C, adjustable once the module's datasheet allows more |
+| Switch-off temperature, hot side | 80 °C, adjustable |
 | At power-up | Off until the user starts it |
 
+- **Upper limit:** the solder in the TEC1-12710 melts at 138 °C according to its [datasheet](<https://www.tinytronics.nl/product_files/006515_Data_sheet_of_TEC1-12710(40X40)_peltier_element.pdf>). The 200 °C that Stefan first named is above that, so the switch-off must stay well below 138 °C.
 - **Faults that switch it off:** a hot side above the limit, a broken thermocouple, a missing module, or no temperature rise after the start. It stays off until the user clears the fault.
 - **Second protection:** a thermal switch on the heatsink cuts the power without the ESP32-S3, because a failed MOSFET can stay switched on.
 - **Cooling:** the hot side needs a heatsink, probably with a fan. Its size is not known yet.
